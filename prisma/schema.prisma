@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          String   @id @default(cuid())
+  telegramId  String   @unique
+  username    String?
+  firstName   String?
+  lastName    String?
+  photoUrl    String?
+  role        UserRole @default(USER)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sessions      Session[]
+  extractions   Extraction[]
+  subscriptions Subscription[]
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  token      String   @unique
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model LoginToken {
+  id         String    @id @default(cuid())
+  token      String    @unique
+  telegramId String
+  username   String?
+  firstName  String?
+  lastName   String?
+  photoUrl   String?
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  usedAt     DateTime?
+
+  @@index([token])
+}
+
+model Extraction {
+  id          String    @id @default(cuid())
+  userId      String
+  url         String
+  title       String?
+  favicon     String?
+  description String?
+  slug        String?   @unique
+  visibility  String    @default("private")
+  publishedAt DateTime?
+  views       Int       @default(0)
+  markdown    String
+  options     String    // JSON string of ExtractionOption[]
+  modelTarget String    // ModelTarget
+  previewHtml String?   // AI-generated minimalist preview
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([visibility, createdAt])
+}
+
+model Subscription {
+  id         String    @id @default(cuid())
+  userId     String
+  plan       String    @default("free") // free, pro, enterprise
+  status     String    @default("active") // active, cancelled, expired
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

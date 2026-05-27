@@ -10,6 +10,10 @@ Paste a URL. Get a structured markdown document with the complete design system 
 
 </div>
 
+<p align="center">
+  <img src="./pic/1.png" alt="getmd.art — paste a URL, get a DESIGN.md" width="720" />
+</p>
+
 ---
 
 ## What it does
@@ -43,6 +47,10 @@ Every generated **DESIGN.md** includes:
 5. Get your DESIGN.md — copy, save to library, or feed directly to AI
 ```
 
+<p align="center">
+  <img src="./pic/2.png" alt="Extracted design system with color palette, typography, and components" width="720" />
+</p>
+
 ## The flow
 
 ```
@@ -75,23 +83,9 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## Deploy
-
-```bash
-# Upload environment
-./sync-env.sh
-
-# Deploy to server
-./deploy.sh
-
-# Quick redeploy (no Docker rebuild)
-./deploy.sh --quick
-
-# Check status
-./deploy.sh --check
-```
-
-Server requirements: Docker, Docker Compose, HestiaCP with custom Nginx proxy template. See `hestia/` for templates.
+<p align="center">
+  <img src="./pic/3.png" alt="Dashboard with saved extractions and design library" width="720" />
+</p>
 
 ## Architecture
 

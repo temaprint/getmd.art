@@ -1,12 +1,24 @@
 'use client';
 
-import { useCallback, useEffect } from 'react';
+import { Suspense, useCallback, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import Header from '@/components/Header';
 import URLInput from '@/components/URLInput';
 import ExtractionPanel from '@/components/ExtractionPanel';
 import OutputPanel from '@/components/OutputPanel';
 import LibraryPanel from '@/components/LibraryPanel';
 import { useAppStore } from '@/store/useAppStore';
+
+const PublicGallery = dynamic(() => import('@/components/PublicGallery'), {
+  ssr: false,
+  loading: () => (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="h-36 animate-pulse rounded-2xl bg-surface-muted" />
+      ))}
+    </div>
+  ),
+});
 
 export default function Home() {
   const {
@@ -91,6 +103,23 @@ export default function Home() {
           <div className="flex flex-1 flex-col items-center py-8">
             <OutputPanel />
           </div>
+        )}
+
+        {/* Public Gallery — only show on initial step */}
+        {currentStep === 0 && (
+          <section className="w-full max-w-5xl pb-8">
+            <div className="mb-6 text-center">
+              <h2 className="text-xl font-bold text-text-primary">
+                Public Designs
+              </h2>
+              <p className="mt-1 text-sm text-text-secondary">
+                Design systems extracted by the community
+              </p>
+            </div>
+            <Suspense fallback={null}>
+              <PublicGallery limit={9} />
+            </Suspense>
+          </section>
         )}
       </main>
 

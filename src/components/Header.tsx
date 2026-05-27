@@ -2,12 +2,27 @@
 
 import { useEffect, useState } from 'react';
 import { useAppStore } from '@/store/useAppStore';
+import Link from 'next/link';
+
+interface UserData {
+  id: string;
+  username: string | null;
+  firstName: string | null;
+  photoUrl: string | null;
+}
 
 export default function Header() {
   const { library, resetWorkflow, currentStep, theme, setTheme } = useAppStore();
   const [mounted, setMounted] = useState(false);
+  const [user, setUser] = useState<UserData | null>(null);
 
-  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => {
+    setMounted(true);
+    fetch('/api/me')
+      .then(r => r.json())
+      .then(data => { if (data.user) setUser(data.user); })
+      .catch(() => {});
+  }, []);
 
   const cycleTheme = () => {
     const next = theme === 'system' ? 'light' : theme === 'light' ? 'dark' : 'system';
@@ -21,22 +36,17 @@ export default function Header() {
           onClick={resetWorkflow}
           className="group flex items-center gap-3 transition-all hover:scale-105 active:scale-95"
         >
-          {/* Logo — animated gradient blob */}
-          <div className="relative">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 via-accent-pink to-accent-cyan text-white shadow-lg shadow-brand-500/30 transition-transform group-hover:rotate-12">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                <path d="M2 17l10 5 10-5" />
-                <path d="M2 12l10 5 10-5" />
-              </svg>
+          {/* Logo */}
+          <div className="relative transition-transform group-hover:rotate-12">
+            <img src="/getmd.svg" alt="getmd.art" className="relative h-10 w-10 drop-shadow-lg" />
+            <div className="absolute inset-0 opacity-0 blur-md transition-opacity group-hover:opacity-40">
+              <img src="/getmd.svg" alt="" className="h-10 w-10" />
             </div>
-            {/* Glow ring */}
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-brand-500 via-accent-pink to-accent-cyan opacity-0 blur-md transition-opacity group-hover:opacity-40" />
           </div>
 
-          <div className="flex flex-col">
+          <div className="flex flex-col items-start">
             <span className="text-base font-bold tracking-tight text-text-primary">
-              getmd<span className="gradient-text-brand">.art</span>
+              GetMD<span className="gradient-text-brand">.Art</span>
             </span>
             <span className="hidden text-[11px] leading-none text-text-tertiary sm:block">
               design &rarr; markdown &bull; with soul
@@ -106,6 +116,37 @@ export default function Header() {
               </span>
             )}
           </button>
+
+          {/* Auth / Dashboard */}
+          {mounted && (
+            user ? (
+              <Link
+                href="/dashboard"
+                className="group flex h-9 items-center gap-2 rounded-xl px-3 text-sm font-medium text-text-secondary transition-all hover:bg-brand-500/10 hover:text-brand-500 active:scale-95"
+              >
+                <div className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-brand-500/10">
+                  {user.photoUrl ? (
+                    <img src={user.photoUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
+                  ) : (
+                    <span className="text-[10px] font-bold text-brand-500">
+                      {(user.firstName || user.username || '?')[0].toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <span className="hidden sm:inline">Dashboard</span>
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="flex h-9 items-center gap-2 rounded-xl bg-brand-500/10 px-3 text-sm font-semibold text-brand-500 transition-all hover:bg-brand-500/20 active:scale-95"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+                </svg>
+                <span className="hidden sm:inline">Sign in</span>
+              </Link>
+            )
+          )}
         </nav>
       </div>
     </header>

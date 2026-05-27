@@ -64,14 +64,8 @@ export default function URLInput() {
       <div className="text-center space-y-4">
         {/* Floating decorative blobs */}
         <div className="relative mx-auto flex h-20 w-20 items-center justify-center animate-float">
-          <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-brand-500 via-accent-pink to-accent-cyan opacity-20 blur-2xl" />
-          <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 via-accent-pink to-accent-cyan text-white shadow-xl shadow-brand-500/30">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
-            </svg>
-          </div>
+          <div className="absolute inset-0 rounded-3xl bg-brand-500/20 blur-2xl" />
+          <img src="/getmd.svg" alt="getmd.art" className="relative h-20 w-20 drop-shadow-lg" />
         </div>
 
         <h1 className="text-5xl font-black tracking-tight sm:text-6xl md:text-7xl">
